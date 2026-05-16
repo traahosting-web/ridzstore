@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Users Collection Security Rules
+    // Users can read all profiles, but write access is restricted strictly to their own authenticated document
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // 2. Products Collection Security Rules
+    // Anyone can view products (read access public), but only the authorized admin email can create/update/delete
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.email == 'admin@ridzstore.com';
+    }
+    
+    // 3. Categories Collection Security Rules
+    // General categories are readable by everyone, but written only by the admin
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.email == 'admin@ridzstore.com';
+    }
+  }
+}
